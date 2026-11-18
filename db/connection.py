@@ -3,7 +3,7 @@ import pyodbc
 import time, os, subprocess
 
 # Parâmetros de configuração para a ligação ao SQL Server
-SERVER_NAME = "SOUSAPC"
+SERVER_NAME = "DESKTOP-NI0HD87"
 DATABASE_NAME = "SpaceHub"
 
 # Ligação à base de dados 'master' (usada para criar a SpaceHub se não existir)

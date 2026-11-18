@@ -1,12 +1,14 @@
 import tkinter as tk
 from tkinter import messagebox
-
 from src.controllers.membroController import MembroController
 
 
 class MembroView:
     def __init__(self, root, utilizador_id, callback_voltar=None):
         self.root = root
+        # Oculta a janela Toplevel inicialmente para não aparecer em branco no fundo
+        self.root.withdraw()
+        
         self.utilizador_id = utilizador_id
         self.callback_voltar = callback_voltar
         self.membro_controller = MembroController()
@@ -17,38 +19,31 @@ class MembroView:
         if self.membro_info is None:
             resposta = messagebox.askyesno(
                 "Registo de Membro",
-                "Ainda não tem um perfil de membro.\nDeseja registar-se agora?"
+                "Ainda não tem um perfil de membro.\nDeseja registar-se agora?",
+                parent=self.root
             )
             if resposta:
                 self.registar_membro_form()
             else:
+                # Limpa o ID e volta ao formulário de login (reabrindo a janela principal)
+                self.utilizador_id = None
                 if self.callback_voltar:
                     self.callback_voltar()
                 self.root.destroy()
-                return
-
-        self.criar_menu_principal()
+                return  
+        else:
+            # Se já tem perfil, mostra a janela principal do membro
+            self.root.deiconify()
+            self.criar_menu_principal()
 
     def atualizar_dados_membro(self):
-        # O utilizador_info[1] contém o ID do membro associado,
-        # de acordo com a utilização já feita no MembroController.
         try:
-            utilizador_info = (
-                self.membro_controller.utilizador_controller
-                .get_utilizador_info(self.utilizador_id)
-            )
-
-            if utilizador_info and len(utilizador_info) > 1 and utilizador_info[1]:
-                self.membro_info = self.membro_controller.get_member_info(
-                    utilizador_info[1]
-                )
-            else:
-                self.membro_info = None
+            # Correção: obtém diretamente o perfil de membro usando o utilizador_id
+            self.membro_info = self.membro_controller.get_member_info(self.utilizador_id)
         except Exception as erro:
             print("Erro ao obter perfil do membro:", erro)
             self.membro_info = None
 
-    # T2.1 e T2.2 - Registo de membro
     def registar_membro_form(self):
         top = tk.Toplevel(self.root)
         top.title("Registo de Membro")
@@ -121,10 +116,10 @@ class MembroView:
                 )
                 top.destroy()
                 self.atualizar_dados_membro()
-                if self.membro_info and hasattr(self, "lbl_bem_vindo"):
-                    self.lbl_bem_vindo.config(
-                        text=f"Bem-vindo, {self.membro_info.nome}!"
-                    )
+                
+                # Revela a janela principal do membro e cria o menu
+                self.root.deiconify()
+                self.criar_menu_principal()
             else:
                 messagebox.showerror(
                     "Erro",
@@ -132,13 +127,21 @@ class MembroView:
                     parent=top
                 )
 
-        tk.Button(top, text="Registar", command=registar).pack(pady=12)
+        def ao_fechar_registo():
+            # Se fechar o registo sem concluir, volta ao login
+            if not self.membro_info:
+                if self.callback_voltar:
+                    self.callback_voltar()
+            top.destroy()
+            self.root.destroy()
 
-    # Mantém compatibilidade com chamadas da versão anterior.
+        top.protocol("WM_DELETE_WINDOW", ao_fechar_registo)
+
+        tk.Button(top, text="Registar", command=registar, bg="#28a745", fg="white", width=15).pack(pady=12)
+
     def abrir_janela_registo(self):
         self.registar_membro_form()
 
-    # T2.3 e T2.4 - Perfil com Labels e edição com Entry
     def ver_detalhes_perfil(self):
         self.atualizar_dados_membro()
 
@@ -156,7 +159,6 @@ class MembroView:
         frame = tk.LabelFrame(top, text="Dados do Membro")
         frame.pack(fill="both", expand=True, padx=15, pady=8)
 
-        # Todos os dados do perfil são apresentados inicialmente em Labels.
         dados = [
             ("ID:", "id", False),
             ("Nome:", "nome", True),
@@ -202,7 +204,6 @@ class MembroView:
                     frame, textvariable=self.perfil_vars[atributo], width=30
                 )
                 linha = self.campos_editaveis.index(atributo) + 1
-                # Os campos editáveis ocupam as linhas 1 a 5.
                 entry.grid(row=linha, column=1, padx=8, pady=4, sticky="w")
                 self.perfil_entries[atributo] = entry
 
@@ -270,11 +271,11 @@ class MembroView:
         botoes = tk.Frame(top)
         botoes.pack(pady=10)
 
-        btn_editar = tk.Button(botoes, text="Editar", command=editar)
+        btn_editar = tk.Button(botoes, text="Editar", command=editar, width=12)
         btn_editar.pack(side="left", padx=5)
 
         btn_guardar = tk.Button(
-            botoes, text="Guardar Alterações", command=guardar, state="disabled"
+            botoes, text="Guardar Alterações", command=guardar, state="disabled", width=16
         )
         btn_guardar.pack(side="left", padx=5)
 
@@ -289,21 +290,20 @@ class MembroView:
         self.lbl_bem_vindo.pack(pady=25)
 
         tk.Button(
-            self.root, text="O Meu Perfil", width=25,
+            self.root, text="O Meu Perfil", width=25, height=2,
             command=self.ver_detalhes_perfil
-        ).pack(pady=7)
+        ).pack(pady=5)
 
         tk.Button(
-            self.root, text="Lista de Membros", width=25,
+            self.root, text="Lista de Membros", width=25, height=2,
             command=self.abrir_lista_membros
-        ).pack(pady=7)
+        ).pack(pady=5)
 
         tk.Button(
-            self.root, text="Terminar Sessão", width=25,
-            command=self.terminar_sessao
-        ).pack(pady=7)
+            self.root, text="Terminar Sessão", width=25, height=2,
+            command=self.terminar_sessao, bg="#dc3545", fg="white"
+        ).pack(pady=5)
 
-    # Lista de membros já existente no projeto.
     def abrir_lista_membros(self):
         top = tk.Toplevel(self.root)
         top.title("Lista de Membros")
@@ -319,11 +319,12 @@ class MembroView:
         lista.pack(side="left", fill="both", expand=True)
         scrollbar.config(command=lista.yview)
 
-        frame_detalhes = tk.LabelFrame(top, text="Detalhes do Membro")
+        frame_detalhes = tk.LabelFrame(top, text="Detalhes do Membro", width=250)
         frame_detalhes.pack(side="right", fill="both", padx=10, pady=10)
+        frame_detalhes.pack_propagate(False)
 
         lbl_detalhes = tk.Label(
-            frame_detalhes, text="Selecione um membro.", justify="left"
+            frame_detalhes, text="Selecione um membro.", justify="left", font=("Arial", 9)
         )
         lbl_detalhes.pack(anchor="w", padx=10, pady=10)
 
@@ -331,7 +332,7 @@ class MembroView:
         membros_dict = {}
 
         for indice, membro in enumerate(membros):
-            lista.insert(tk.END, f"{membro.nome} - {membro.empresa}")
+            lista.insert(tk.END, f"{membro.nome} — {membro.empresa}")
             membros_dict[indice] = membro
 
         def selecionar(event):
@@ -340,7 +341,7 @@ class MembroView:
                 membro = membros_dict.get(selecao[0])
                 if membro:
                     lbl_detalhes.config(text=(
-                        f"Nome: {membro.nome}\n"
+                        f"Nome: {membro.nome}\n\n"
                         f"Empresa: {membro.empresa}\n"
                         f"NIF: {membro.nif}\n"
                         f"Email: {membro.email}\n"
@@ -355,10 +356,3 @@ class MembroView:
         if self.callback_voltar:
             self.callback_voltar()
         self.root.destroy()
-
-
-# Exemplo de utilização no login:
-# janela_login.withdraw()
-# janela_membro = tk.Toplevel(janela_login)
-# MembroView(janela_membro, utilizador_id,
-#            callback_voltar=janela_login.deiconify)
