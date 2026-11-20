@@ -1,14 +1,18 @@
 from pathlib import Path
 import pyodbc
 import time, os, subprocess
+from dotenv import load_dotenv
+load_dotenv()
 
 # Parâmetros de configuração para a ligação ao SQL Server
-SERVER_NAME = "DESKTOP-NI0HD87"
-DATABASE_NAME = "SpaceHub"
+SERVER_NAME = os.environ.get("SPACEHUB_SERVER")
+DATABASE_NAME = os.environ.get("SPACEHUB_DATABASE")
+DB_DRIVER = os.environ.get("SPACEHUB_DRIVER")
+
 
 # Ligação à base de dados 'master' (usada para criar a SpaceHub se não existir)
 MASTER_CONFIG = (
-    "DRIVER={ODBC Driver 17 for SQL Server};"
+    f"DRIVER={DB_DRIVER};"
     f"SERVER={SERVER_NAME};"
     "DATABASE=master;"
     "Trusted_Connection=yes;"
@@ -16,7 +20,7 @@ MASTER_CONFIG = (
 
 # Ligação normal à base de dados SpaceHub
 DB_CONFIG = (
-    "DRIVER={ODBC Driver 17 for SQL Server};"
+    f"DRIVER={DB_DRIVER};"
     f"SERVER={SERVER_NAME};"
     f"DATABASE={DATABASE_NAME};"
     "Trusted_Connection=yes;"

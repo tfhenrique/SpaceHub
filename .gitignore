@@ -1,0 +1,25 @@
+# --- Ficheiros de Ambiente e Segredos (CRÍTICO) ---
+.env
+*.env
+.env.local
+.env.*.local
+
+# --- Cache do Python (vejo __pycache__ na raiz, em /db e em /src/views) ---
+__pycache__/
+*/__pycache__/
+*/*/__pycache__/
+*.py[cod]
+*$py.class
+
+# --- Configurações do VS Code (vejo a pasta .vscode na raiz) ---
+.vscode/
+
+# --- Ambientes Virtuais ---
+venv/
+env/
+.venv/
+
+# --- Sistema Operativo e Ficheiros Temporários ---
+.DS_Store
+Thumbs.db
+*.log
