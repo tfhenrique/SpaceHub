@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4" style="max-width: 600px;">
+    <h2>Novo publicação no hub espacial</h2>
+    
+    <form method="POST" novalidate>
+        {{ form.hidden_tag() }} {# Token CSRF obrigatório #}
+
+        <div class="mb-3">
+            {{ form.titulo.label(class="form-label") }}
+            {{ form.titulo(class="form-control") }}
+            {% for erro in form.titulo.errors %}
+                <div class="text-danger small">{{ erro }}</div>
+            {% endfor %}
+        </div>
+
+        <div class="mb-3">
+            {{ form.categoria.label(class="form-label") }}
+            {{ form.categoria(class="form-control") }}
+            {% for erro in form.categoria.errors %}
+                <div class="text-danger small">{{ erro }}</div>
+            {% endfor %}
+        </div>
+
+        <div class="mb-3">
+            {{ form.conteudo.label(class="form-label") }}
+            {{ form.conteudo(class="form-control", rows=4) }}
+            {% for erro in form.conteudo.errors %}
+                <div class="text-danger small">{{ erro }}</div>
+            {% endfor %}
+        </div>
+
+        {{ form.submit(class="btn btn-primary") }}
+    </form>
+</div>
+{% endblock %}
