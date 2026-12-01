@@ -116,3 +116,20 @@ CREATE TABLE Utilizador (
     CONSTRAINT FK_Utilizador_Membro FOREIGN KEY (membro_id) REFERENCES Membro(idMembro)
 );
 GO
+
+-- Tabela de Publicações
+IF OBJECT_ID('dbo.Publicacao', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Publicacao (
+        idPublicacao INT IDENTITY(1,1) PRIMARY KEY,
+        titulo NVARCHAR(150) NOT NULL,
+        conteudo NVARCHAR(MAX) NOT NULL,
+        data_publicacao DATETIME DEFAULT GETDATE(),
+        membro_id INT NOT NULL,
+
+        CONSTRAINT FK_Publicacao_Membro
+            FOREIGN KEY (membro_id)
+            REFERENCES dbo.Membro(idMembro)
+    );
+END;
+GO
