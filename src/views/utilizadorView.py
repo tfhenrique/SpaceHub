@@ -47,13 +47,13 @@ class UtilizadorView:
     
     def entrar(self):       # Autenticar Utilizador"
         login = self.utilizador_var.get().strip()
-        passhash = self.password_var.get().strip()
+        senha = self.password_var.get().strip()
 
-        if not login or not passhash:   # Campos vazios
+        if not login or not senha:   # Campos vazios
             messagebox.showerror("Erro", "Preencha o utilizador e a password.")
             return
 
-        if self.controller.autenticar_utilizador(login, passhash):
+        if self.controller.autenticar_utilizador(login, senha):
             self.utilizador_id = self.controller.get_utilizador_id(login)
             self.password_var.set("")
             self.abrir_janela_membro(login)
@@ -80,13 +80,13 @@ class UtilizadorView:
 
         def confirmar():
             login = novo_user.get().strip()
-            passhash = nova_password.get().strip()
+            senha = nova_password.get().strip()
 
-            if not login or not passhash:
+            if not login or not senha:
                 messagebox.showerror("Erro", "Preencha todos os campos.", parent=janela)
                 return
 
-            if self.controller.registar_utilizador(login, passhash):
+            if self.controller.registar_utilizador(login, senha):
                 messagebox.showinfo(
                     "Sucesso", f"Utilizador '{login}' registado com sucesso!", parent=janela)
                 janela.destroy()
