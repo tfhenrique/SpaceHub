@@ -1,0 +1,15 @@
+{% macro campo(field, placeholder="", rows=None) %}
+  <div class="mb-3">
+    {{ field.label(class="form-label") }}
+    {% if rows %}
+      {{ field(class="form-control" + (" is-invalid" if field.errors else ""), placeholder=placeholder, rows=rows) }}
+    {% else %}
+      {{ field(class="form-control" + (" is-invalid" if field.errors else ""), placeholder=placeholder) }}
+    {% endif %}
+    {% if field.errors %}
+      {% for erro in field.errors %}
+        <div class="text-danger small">{{ erro }}</div>
+      {% endfor %}
+    {% endif %}
+  </div>
+{% endmacro %}

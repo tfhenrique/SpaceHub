@@ -1,10 +1,27 @@
-# forms.py
 from flask_wtf import FlaskForm
-from wtforms import StringField, TextAreaField, SubmitField
+from wtforms import StringField, DateField, TimeField, SelectField, TextAreaField, SubmitField
 from wtforms.validators import DataRequired, Length
 
-class PublicacaoForm(FlaskForm):
-    titulo = StringField("Título", validators=[DataRequired(message="O título é obrigatório."), Length(min=5, message="O título deve ter pelo menos 5 caracteres.")])
-    categoria = StringField("Categoria", validators=[DataRequired(message="A categoria é obrigatória.")])
-    conteudo = TextAreaField("Conteúdo", validators=[DataRequired(message="O conteúdo é obrigatório."), Length(min=10, message="O conteúdo deve ter pelo menos 10 caracteres.")])
-    submit = SubmitField("Guardar")
+
+class ReservaForm(FlaskForm):
+    membro_nome = StringField(
+        "Membro",
+        validators=[DataRequired(message="Indica o membro."), Length(max=100)],
+    )
+    tipo_recurso = SelectField(
+        "Tipo de espaço",
+        choices=[
+            ("Posto", "Posto de trabalho"),
+            ("Sala", "Sala de reuniões"),
+        ],
+        validators=[DataRequired()],
+    )
+    recurso_nome = StringField(
+        "Posto ou Sala",
+        validators=[DataRequired(message="Indica o posto ou a sala."), Length(max=50)],
+    )
+    data = DateField("Data", validators=[DataRequired(message="Seleciona a data.")])
+    hora_inicio = TimeField("Hora de início", validators=[DataRequired(message="Indica a hora de início.")])
+    hora_fim = TimeField("Hora de fim", validators=[DataRequired(message="Indica a hora de fim.")])
+    notas = TextAreaField("Notas / Observações", validators=[Length(max=200)])
+    submit = SubmitField("Guardar Reserva")

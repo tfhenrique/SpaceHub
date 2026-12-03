@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros/forms.html" import campo %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 600px;">
+  <h2>Nova Reserva — SpaceHub Coworking</h2>
+
+  <form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+    {{ campo(form.membro_nome, placeholder="Nome do membro") }}
+    {{ campo(form.tipo_recurso) }}
+    {{ campo(form.recurso_nome, placeholder="Ex.: Posto #12 ou Sala Orion") }}
+    {{ campo(form.data) }}
+    {{ campo(form.hora_inicio) }}
+    {{ campo(form.hora_fim) }}
+    {{ campo(form.notas, placeholder="Equipamentos ou observações...", rows=3) }}
+    {{ form.submit(class="btn btn-primary") }}
+  </form>
+</div>
+{% endblock %}
