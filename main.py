@@ -4,11 +4,11 @@ from src.views.membroView import MembroView
 from src.views.utilizadorView import UtilizadorView
 
 
-def abrir_menu_membro(root, utilizador_id):
+def abrir_menu_membro(root, utilizador_id, membro_id):
     # Cria uma janela Toplevel para o menu de membro,
     # passando o root.deiconify para restaurar o login ao terminar sessão
     janela_membro = tk.Toplevel(root)
-    MembroView(janela_membro, utilizador_id, callback_voltar=root.deiconify)
+    MembroView(janela_membro, utilizador_id, membro_id, callback_voltar=root.deiconify)
 
 
 def main():
@@ -20,7 +20,7 @@ def main():
 
     # Inicializa a vista de utilizador (janela de autenticação/login)
     # Usamos uma função lambda para passar o root em conjunto com o ID recebido
-    app = UtilizadorView(root, callback_sucesso_login=lambda uid: abrir_menu_membro(root, uid))
+    app = UtilizadorView(root, callback_sucesso_login=lambda uid, mid: abrir_menu_membro(root, uid, mid))
 
     # Inicia o loop principal da interface gráfica
     root.mainloop()

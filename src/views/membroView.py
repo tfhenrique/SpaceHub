@@ -4,12 +4,13 @@ from src.controllers.membroController import MembroController
 
 
 class MembroView:
-    def __init__(self, root, utilizador_id, callback_voltar=None):
+    def __init__(self, root, utilizador_id, membro_id, callback_voltar=None):
         self.root = root
         # Oculta a janela Toplevel inicialmente para não aparecer em branco no fundo
         self.root.withdraw()
         
         self.utilizador_id = utilizador_id
+        self.membro_id = membro_id
         self.callback_voltar = callback_voltar
         self.membro_controller = MembroController()
         self.membro_info = None
@@ -38,8 +39,8 @@ class MembroView:
 
     def atualizar_dados_membro(self):
         try:
-            # Correção: obtém diretamente o perfil de membro usando o utilizador_id
-            self.membro_info = self.membro_controller.get_member_info(self.utilizador_id)
+            # Correção: obtém diretamente o perfil de membro usando o membro_id
+            self.membro_info = self.membro_controller.get_member_info(self.membro_id)
         except Exception as erro:
             print("Erro ao obter perfil do membro:", erro)
             self.membro_info = None

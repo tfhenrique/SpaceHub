@@ -58,7 +58,7 @@ class UtilizadorView:
 
         if self.controller.autenticar_utilizador(login, passhash):
             self.utilizador_id = self.controller.get_utilizador_id(login)
-            
+            self.membro_id = self.controller.get_utilizador_info(self.utilizador_id).membro_id
             # Limpa os campos de texto
             self.utilizador_var.set("")
             self.password_var.set("")
@@ -68,7 +68,7 @@ class UtilizadorView:
             
             # Dispara a função do main.py para abrir o menu de membro
             if self.callback_sucesso_login:
-                self.callback_sucesso_login(self.utilizador_id)
+                self.callback_sucesso_login(self.utilizador_id, self.membro_id)
         else:   # Falha de autenticação
             messagebox.showerror("Erro", f"Falha ao autenticar o utilizador '{login}'.")
 
