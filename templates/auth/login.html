@@ -1,0 +1,25 @@
+{# templates/auth/login.html #}
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5" style="max-width:400px">
+	<h2>Iniciar Sessão</h2>
+	<form method="POST">
+		<div class="mb-3">
+			<label>Email</label>
+			<input type="email" name="email" class="form-control" required>
+		</div>
+		<div class="mb-3">
+			<label>Password</label>
+			<input type="password" name="password" class="form-control" required>
+		</div>
+		<div class="mb-3 form-check">
+			<input type="checkbox" name="lembrar" class="form-check-input">
+			<label class="form-check-label">Manter sessão</label>
+		</div>
+			<button type="submit" class="btn btn-primary w-100">Entrar</button>
+	</form>
+	<p class="mt-3 text-center">
+		Sem conta? <a href="{{ url_for('auth_registo') }}">Registar</a>
+	</p>
+</div>
+{% endblock %}

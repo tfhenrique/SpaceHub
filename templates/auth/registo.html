@@ -1,0 +1,25 @@
+{# templates/auth/registo.html #}
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5" style="max-width:400px">
+    <h2>Criar Conta</h2>
+    <form method="POST">
+        <div class="mb-3">
+            <label>Nome</label>
+            <input type="text" name="nome" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label>Password</label>
+            <input type="password" name="password" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Registar</button>
+    </form>
+    <p class="mt-3 text-center">
+        Já tem conta? <a href="{{ url_for('auth_login') }}">Entrar</a>
+    </p>
+</div>
+{% endblock %}
