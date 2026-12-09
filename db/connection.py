@@ -2,12 +2,13 @@ from pathlib import Path
 import pyodbc
 import time, os, subprocess
 from dotenv import load_dotenv
+
 load_dotenv()
 
 # Parâmetros de configuração para a ligação ao SQL Server
-SERVER_NAME = os.environ.get("SPACEHUB_SERVER")
-DATABASE_NAME = os.environ.get("SPACEHUB_DATABASE")
-DB_DRIVER = os.environ.get("SPACEHUB_DRIVER")
+SERVER_NAME = os.environ.get("SPACEHUB_SERVER", "localhost")
+DATABASE_NAME = os.environ.get("SPACEHUB_DATABASE", "SpaceHub")
+DB_DRIVER = os.environ.get("SPACEHUB_DRIVER", "{ODBC Driver 17 for SQL Server}")
 
 
 # Ligação à base de dados 'master' (usada para criar a SpaceHub se não existir)
@@ -26,6 +27,7 @@ DB_CONFIG = (
     "Trusted_Connection=yes;"
 )
 
+
 # método responsável por efetuar todas as funções no main
 def data_base_config(resetDataBase: bool):
     # Limpa a consola
@@ -43,6 +45,7 @@ def data_base_config(resetDataBase: bool):
     time.sleep(1)
     print("\033[96mA iniciar programa...\033[0m")
     time.sleep(3)
+
 
 # Testa a conecxão com a base de dados
 def testar_conexao():
@@ -65,6 +68,7 @@ def testar_conexao():
         print(f"\033[91mErro ao ligar à base de dados: {e}\033[0m")
         return False
 
+
 # Cria as tabelas dentro da base de dados
 def initialize_database():
     schema_path = Path(__file__).resolve().parent / "schema.sql"
@@ -79,21 +83,22 @@ def initialize_database():
         cursor = conn.cursor()
 
         cursor.execute(
-            f"""
+            """
             SELECT name 
             FROM sys.databases 
-            WHERE name = '{DATABASE_NAME}'
-            """
+            WHERE name = ?
+            """,
+            (DATABASE_NAME,),
         )
         resultado = cursor.fetchone()
 
         if not resultado:
             # Lê o conteúdo do schema.sql com pathlib
             schema_sql = schema_path.read_text(encoding="utf-8")
-    
+
             # Como o pyodbc não o interpreta nativamente, dividimos o texto por 'GO' (em maiúsculas ou minúsculas) para executar comando a comando.
             batches = schema_sql.split("GO")
-    
+
             for batch in batches:
                 if batch.strip():
                     cursor.execute(batch)
@@ -103,25 +108,25 @@ def initialize_database():
     except pyodbc.Error as e:
         print(f"\033[91mErro ao inicializar o esquema no SQL Server: {e}\033[0m")
 
+
 # Reinicia a base de dados para alterações
 def reinitialize_database(reset: bool):
     try:
-        if(reset):
-            config_master = DB_CONFIG.replace("DATABASE=SpaceHub;", "DATABASE=master;")
-            
-            conn = pyodbc.connect(config_master, autocommit=True)
+        if reset:
+            conn = pyodbc.connect(MASTER_CONFIG, autocommit=True)
             cursor = conn.cursor()
 
             print("\033[93mAviso: A eliminar Base de Dados\033[0m")
-            # Verifica se a base de dados existe nas tabelas de sistema
             cursor.execute(
                 """
-                IF EXISTS (SELECT * FROM sys.databases WHERE name = 'SpaceHub')
-                BEGIN
-                    DROP DATABASE SpaceHub;
-                END
-                """
+                SELECT name
+                FROM sys.databases
+                WHERE name = ?
+                """,
+                (DATABASE_NAME,),
             )
+            if cursor.fetchone():
+                cursor.execute(f"DROP DATABASE [{DATABASE_NAME}];")
             conn.close()
     except pyodbc.Error as e:
         print(f"\n\033[91m[Erro ao eliminar a Base de Dados] {e}\033[0m")

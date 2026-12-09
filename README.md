@@ -20,3 +20,6 @@ Formatação de Mensagens:
 - Amarelo (Avisos): \033[93m
 - Azul/Ciano (Info): \033[96m
 - Reset (obrigatório no fim): \033[0m
+
+Para correr os testes: 
+python -m unittest discover -s tests -p "test_auth.py" -v

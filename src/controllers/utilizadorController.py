@@ -1,4 +1,5 @@
 from src.models.utilizador import Utilizador
+from src.services.session_service import criar_token
 from src.services.utilizadorService import UtilizadorService
 
 
@@ -21,19 +22,28 @@ class UtilizadorController:
             print(f"\033[91mErro no controller de registo: {e}\033[0m")
             return False
 
-    def autenticar_utilizador(self, login: str, passhash: str) -> bool:
+    def autenticar_utilizador(self, login: str, passhash: str) -> str | None:
         try:
             # Verifica se os campos não estão vazios
             if not login or not passhash:
                 print("\033[93mAviso: O login e a password não podem estar vazios.\033[0m")
-                return False
+                return None
 
             # Envia para o Service verificar a autenticação
             sucesso = self.service.autenticar(login, passhash)
-            return sucesso
+            if not sucesso:
+                return None
+
+            # Obtém os dados do utilizador para incluir login e perfil no JWT
+            utilizador = self.service.repository.buscar_por_login(login)
+            if not utilizador:
+                return None
+
+            token = criar_token(utilizador)
+            return token
         except Exception as e:
             print(f"\033[91mErro no controller de autenticação: {e}\033[0m")
-            return False
+            return None
 
     def get_utilizador_id(self, login: str) -> int:
         try:
