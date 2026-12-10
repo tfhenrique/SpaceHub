@@ -50,13 +50,13 @@ class UtilizadorView:
 
     def entrar(self):       # Autenticar Utilizador
         login = self.utilizador_var.get().strip()
-        passhash = self.password_var.get().strip()
+        senha = self.password_var.get().strip()
 
-        if not login or not passhash:   # Campos vazios
+        if not login or not senha:   # Campos vazios
             messagebox.showerror("Erro", "Preencha o utilizador e a password.")
             return
 
-        if self.controller.autenticar_utilizador(login, passhash):
+        if self.controller.autenticar_utilizador(login, senha):
             self.utilizador_id = self.controller.get_utilizador_id(login)
             
             # Limpa os campos de texto
